@@ -108,17 +108,6 @@ async function handle(request, env) {
       return response(request, env, { ok: true, id: taskId });
     }
 
-    if (path === "/api/tasks/update" && request.method === "POST") {
-      const b = await body(request);
-      const taskId = text(b?.id, 80);
-      const status = text(b?.status, 20);
-      const allowedStatuses = ["planned", "in_progress", "blocked", "completed"];
-      if (!taskId || !allowedStatuses.includes(status)) return response(request, env, { error: "A task id and valid status are required." }, 400);
-      const result = await env.DB.prepare("UPDATE tasks SET status=?, updated_at=? WHERE id=?").bind(status, now(), taskId).run();
-      if (!result.meta?.changes) return response(request, env, { error: "Task not found." }, 404);
-      return response(request, env, { ok: true, id: taskId, status });
-    }
-
     if (path === "/api/plans" && request.method === "POST") {
       const b = await body(request);
       if (!b || !text(b.request,8000)) return response(request, env, { error: "request is required." }, 400);
