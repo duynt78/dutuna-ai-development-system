@@ -1,10 +1,10 @@
-# DUTUNA AI DEVELOPMENT SYSTEM V1.0
+# DUTUNA AI DEVELOPMENT SYSTEM V1.1
 
 Multi-Agent Software Engineering Platform — Phase 1–4 foundation.
 
 ## What is included
 
-- Phase 1 — Planner, Context, Memory: project registry, task plans, handoff notes, project rules.
+- Phase 1 — Planner, Context, Memory: project registry, task plans, handoff notes, project rules, task tracking and status updates.
 - Phase 2 — Multi-Agent: six specialist agents coordinated in parallel through an OpenAI-compatible provider.
 - Phase 3 — MCP Hub: remote MCP Streamable HTTP JSON-RPC client with explicit server allow-list and tool inventory.
 - Phase 4 — CodeGuard: static checks, AI review, risk verdict, human approval gate, GitHub PR handoff.
@@ -43,7 +43,7 @@ The app does not store provider API keys in browser storage or D1.
    - Optional: `GITHUB_TOKEN`, `GITHUB_OWNER`, `GITHUB_REPO`
    - Optional MCP: `MCP_SERVERS_JSON` (JSON array of named servers and URLs); set per-server bearer credentials as Worker secrets named `MCP_TOKEN_<UPPERCASE_NAME>`.
 6. Deploy the Worker with Wrangler.
-7. Host `public/index.html` on a static host. Set the API URL and admin token in the app's Settings screen. The token is stored in sessionStorage only for the current browser tab/session.
+7. Host `public/index.html` on Vercel using `public` as the Output Directory. Set the API URL and admin token in the app's Settings screen. The token is stored in sessionStorage only for the current browser tab/session.
 
 ### Wrangler
 
@@ -90,3 +90,22 @@ All routes except health require `Authorization: Bearer <ADMIN_TOKEN>`.
 
 The Worker uses Web APIs only and has no runtime package dependency.
 Run local checks with Wrangler in a local environment. Add an isolated runner before claiming repository tests have executed.
+
+
+## V1.1 changes
+
+- Added task creation and task status workflow (planned, in progress, blocked, completed).
+- Added task status update API: `POST /api/tasks/update`.
+- Improved connection diagnostics and corrected the settings flow so it does not report a successful connection when the backend check fails.
+- Kept provider keys and GitHub/MCP credentials on the Worker only.
+
+## Vercel deployment
+
+1. Push this project to the GitHub repository connected to Vercel.
+2. In Vercel Project Settings → Build & Development Settings, use Framework Preset `Other`, Build Command empty, Install Command empty, Output Directory `public`.
+3. Redeploy. The static dashboard is served from `public/index.html`.
+4. Deploy the Worker separately with Wrangler after creating a new D1 database and replacing `database_id` in `wrangler.toml`.
+5. Set Worker `ALLOWED_ORIGIN` to `https://dutuna-ai-development-system.vercel.app` (exact origin), then configure `ADMIN_TOKEN` and AI provider secrets as Worker secrets.
+6. In the dashboard Settings tab, enter the Worker URL and ADMIN_TOKEN for the current browser session. Never put the admin token or AI API key in Vercel client-side environment variables or source files.
+
+Vercel hosts the frontend only. It does not run `src/worker.js`; the Worker and D1 must be deployed on Cloudflare separately.
