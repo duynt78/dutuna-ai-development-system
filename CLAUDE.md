@@ -1,4 +1,4 @@
-# DUTUNA AI DEVELOPMENT SYSTEM V1.1 — Project Rules
+# DUTUNA AI DEVELOPMENT SYSTEM — Project Rules
 
 ## Non-negotiable
 - Preserve existing features and data.
